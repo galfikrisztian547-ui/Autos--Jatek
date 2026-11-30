@@ -51,26 +51,111 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
     }
 
     .title {
       color: #f8fafc;
-      font-size: 1.45rem;
+      font-size: 1.35rem;
       font-weight: 800;
       margin: 0;
+    }
+
+    .top-right-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .star-badge {
       background: rgba(250, 204, 21, 0.18);
       border: 2px solid #facc15;
       color: #fef08a;
-      padding: 6px 14px;
+      padding: 6px 12px;
       border-radius: 999px;
-      font-size: 1.25rem;
+      font-size: 1.15rem;
       font-weight: 800;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+    }
+
+    #qrOpenBtn {
+      background: rgba(56, 189, 248, 0.2);
+      border: 2px solid #38bdf8;
+      color: #e0f2fe;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    #qrOpenBtn:active {
+      transform: scale(0.94);
+    }
+
+    /* QR-kód felugró ablak */
+    #qrModal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.88);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 30;
+    }
+
+    .qr-card {
+      background: #ffffff;
+      padding: 22px;
+      border-radius: 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      max-width: 320px;
+      width: 100%;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+      text-align: center;
+    }
+
+    .qr-card h2 {
+      margin: 0;
+      color: #0f172a;
+      font-size: 1.25rem;
+    }
+
+    .qr-card img {
+      width: 220px;
+      height: 220px;
+      display: block;
+      border-radius: 12px;
+    }
+
+    .qr-url {
+      font-size: 0.75rem;
+      color: #475569;
+      word-break: break-all;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    #qrCloseBtn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 16px;
+      background: #1e293b;
+      color: #ffffff;
+      font-size: 1.1rem;
+      font-weight: 800;
+      cursor: pointer;
     }
 
     /* Autó előnézet */
@@ -327,7 +412,10 @@
   <div id="menuScreen">
     <div class="top-bar">
       <h1 class="title">GARÁZS (5 PERC)</h1>
-      <div class="star-badge">⭐ <span id="menuStars">0</span></div>
+      <div class="top-right-group">
+        <button id="qrOpenBtn" aria-label="QR kód">📱 QR</button>
+        <div class="star-badge">⭐ <span id="menuStars">0</span></div>
+      </div>
     </div>
 
     <div id="previewContainer">
@@ -340,6 +428,16 @@
     <div class="upgrade-grid" id="upgradeGrid"></div>
 
     <button id="startBtn">START</button>
+  </div>
+
+  <!-- QR-KÓD ABLAK -->
+  <div id="qrModal">
+    <div class="qr-card">
+      <h2>Olvasd be telefonnal!</h2>
+      <img id="qrImage" alt="Játék QR kód" />
+      <div class="qr-url" id="qrUrlText"></div>
+      <button id="qrCloseBtn">BEZÁRÁS</button>
+    </div>
   </div>
 
   <!-- JÁTÉK HUD -->
@@ -360,6 +458,26 @@
   <canvas id="gameCanvas"></canvas>
 
   <script>
+    // --- QR-KÓD KEZELÉSE ---
+    const qrModal = document.getElementById('qrModal');
+    const qrImage = document.getElementById('qrImage');
+    const qrUrlText = document.getElementById('qrUrlText');
+
+    document.getElementById('qrOpenBtn').addEventListener('click', () => {
+      const currentUrl = window.location.href;
+      qrUrlText.textContent = currentUrl;
+      qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(currentUrl)}`;
+      qrModal.style.display = 'flex';
+    });
+
+    document.getElementById('qrCloseBtn').addEventListener('click', () => {
+      qrModal.style.display = 'none';
+    });
+
+    qrModal.addEventListener('click', (e) => {
+      if (e.target === qrModal) qrModal.style.display = 'none';
+    });
+
     // --- KONSTANSOK ÉS MENTÉS (5 perces lejárattal) ---
     const SAVE_KEY = 'kisauto_mentes_v3';
     const DURATION_MS = 5 * 60 * 1000; // 5 perc milliszekundumban
@@ -438,7 +556,7 @@
     let selectedColor = CAR_COLORS[0];
     let gameRunning = false;
     let isTouching = false;
-    let sirenSwitchOn = false; // Külön sziréna gomb állapota
+    let sirenSwitchOn = false;
     let frameTick = 0;
 
     // --- HANGGENERÁTOR (Motor + Külön kapcsolható Sziréna + Duda) ---
@@ -457,7 +575,6 @@
         audioCtx.resume();
       }
       if (!engineOsc) {
-        // Motorhang
         engineOsc = audioCtx.createOscillator();
         engineGain = audioCtx.createGain();
         engineOsc.type = 'sawtooth';
@@ -473,7 +590,6 @@
         engineGain.connect(audioCtx.destination);
         engineOsc.start();
 
-        // Rendőrsziréna oszcillátor (ní-nó hang)
         sirenOsc = audioCtx.createOscillator();
         sirenGain = audioCtx.createGain();
         sirenOsc.type = 'triangle';
@@ -490,7 +606,6 @@
       if (!audioCtx || !engineOsc || !engineGain) return;
       const now = audioCtx.currentTime;
 
-      // Motorhang csak ha megy az autó
       if (gameRunning && speedRatio > 0.02) {
         const pitchBoost = isUpgradeActive('turbo') ? 92 : 70;
         engineOsc.frequency.setTargetAtTime(45 + speedRatio * pitchBoost, now, 0.08);
@@ -499,7 +614,6 @@
         engineGain.gain.setTargetAtTime(0.0, now, 0.1);
       }
 
-      // Sziréna hangja: ha be van kapcsolva a jobb felső sziréna gomb!
       if (gameRunning && sirenSwitchOn && sirenOsc && sirenGain) {
         const highPhase = Math.floor(frameTick / 22) % 2 === 0;
         sirenOsc.frequency.setTargetAtTime(highPhase ? 760 : 540, now, 0.04);
@@ -554,7 +668,6 @@
       const hasSirenLight = isPlayer && (isUpgradeActive('siren') || sirenSwitchOn);
       const hasMagnet = isPlayer && isUpgradeActive('magnet');
 
-      // Mágnes aura ha aktív
       if (hasMagnet) {
         const pulse = 1 + Math.sin(frameTick * 0.15) * 0.08;
         ctx.strokeStyle = 'rgba(239, 68, 68, 0.35)';
@@ -564,7 +677,6 @@
         ctx.stroke();
       }
 
-      // Turbó láng hátul
       if (hasTurbo && speedRatio > 0.15) {
         const flameLen = h * (0.28 + Math.random() * 0.22) * speedRatio;
         [-w * 0.2, w * 0.2].forEach(fx => {
@@ -586,12 +698,10 @@
         });
       }
 
-      // Árnyék
       ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
       roundRect(ctx, -w / 2 + 5, -h / 2 + 8, w, h, w * 0.28);
       ctx.fill();
 
-      // Kerekek (Monster kerekeknél nagyobb és szélesebb)
       ctx.fillStyle = '#0f172a';
       const wheelW = hasMonster ? w * 0.26 : w * 0.16;
       const wheelH = hasMonster ? h * 0.28 : h * 0.22;
@@ -602,7 +712,6 @@
       ctx.fillRect(-w / 2 - wheelOffset, h * 0.1, wheelW, wheelH);
       ctx.fillRect(w / 2 - wheelW + wheelOffset, h * 0.1, wheelW, wheelH);
 
-      // Karosszéria
       ctx.fillStyle = colorObj.body;
       roundRect(ctx, -w / 2, -h / 2, w, h, w * 0.28);
       ctx.fill();
@@ -612,29 +721,24 @@
       roundRect(ctx, -w / 2, -h / 2, w, h, w * 0.28);
       ctx.stroke();
 
-      // Versenycsík
       if (colorObj.stripe) {
         ctx.fillStyle = colorObj.stripe;
         ctx.fillRect(-w * 0.12, -h * 0.48, w * 0.09, h * 0.96);
         ctx.fillRect(w * 0.03, -h * 0.48, w * 0.09, h * 0.96);
       }
 
-      // Első szélvédő
       ctx.fillStyle = '#1e293b';
       roundRect(ctx, -w * 0.36, -h * 0.22, w * 0.72, h * 0.2, 8);
       ctx.fill();
 
-      // Hátsó szélvédő
       ctx.fillStyle = '#1e293b';
       roundRect(ctx, -w * 0.32, h * 0.18, w * 0.64, h * 0.14, 6);
       ctx.fill();
 
-      // Tető
       ctx.fillStyle = colorObj.body;
       roundRect(ctx, -w * 0.32, -h * 0.01, w * 0.64, h * 0.18, 6);
       ctx.fill();
 
-      // Extra: Hátsó verseny szárny (Spoiler)
       if (hasSpoiler) {
         ctx.fillStyle = '#0f172a';
         roundRect(ctx, -w * 0.56, h * 0.36, w * 1.12, h * 0.1, 4);
@@ -644,7 +748,6 @@
         ctx.stroke();
       }
 
-      // Extra: Rendőrségi villogó a tetőn
       if (hasSirenLight) {
         const blink = Math.floor(frameTick / 10) % 2 === 0;
         ctx.fillStyle = '#1e293b';
@@ -661,14 +764,12 @@
         ctx.fill();
       }
 
-      // Fényszórók
       ctx.fillStyle = '#fef08a';
       ctx.beginPath();
       ctx.ellipse(-w * 0.3, -h * 0.46, w * 0.1, h * 0.035, 0, 0, Math.PI * 2);
       ctx.ellipse(w * 0.3, -h * 0.46, w * 0.1, h * 0.035, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Fényszóró fénycsóva
       if (isPlayer && speedRatio > 0.1) {
         const grad = ctx.createLinearGradient(0, -h * 0.48, 0, -h * 1.4);
         grad.addColorStop(0, 'rgba(254, 240, 138, 0.35)');
@@ -683,7 +784,6 @@
         ctx.fill();
       }
 
-      // Hátsó lámpák
       ctx.fillStyle = '#dc2626';
       ctx.fillRect(-w * 0.36, h * 0.46, w * 0.22, h * 0.03);
       ctx.fillRect(w * 0.14, h * 0.46, w * 0.22, h * 0.03);
@@ -734,7 +834,6 @@
 
         btn.addEventListener('click', () => {
           initAudio();
-          // Ha még nincs aktiválva (vagy már lejárt), meg tudja venni 5 percre
           if (!active && canAfford) {
             saveData.stars -= upg.cost;
             saveData.expiresAt[upg.id] = Date.now() + DURATION_MS;
@@ -768,7 +867,6 @@
     persistSave();
     renderUpgrades();
 
-    // Másodpercenként frissítjük a visszaszámlálókat a menüben és játék közben
     setInterval(() => {
       if (!gameRunning) {
         renderUpgrades();
@@ -904,7 +1002,6 @@
     window.addEventListener('mousedown', handleTouchStart);
     window.addEventListener('mouseup', handleTouchEnd);
 
-    // Gombok
     document.getElementById('startBtn').addEventListener('click', () => {
       initAudio();
       playHorn();
@@ -928,7 +1025,6 @@
       renderPreview();
     });
 
-    // Külön Sziréna kapcsoló gomb a duda mellett
     sirenToggleBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       initAudio();
@@ -1081,7 +1177,6 @@
       player.x += dx * 0.14;
       player.tilt = Math.max(-0.2, Math.min(0.2, dx * 0.004));
 
-      // Szivárvány csík ha aktív
       if (isUpgradeActive('rainbow') && player.speed > 1.5) {
         rainbowTrail.push({
           x: player.x,
@@ -1097,7 +1192,6 @@
         if (r.alpha <= 0 || r.y > height + 50) rainbowTrail.splice(i, 1);
       }
 
-      // Kipufogó füst
       if (player.speed > 2 && Math.random() < 0.4) {
         particles.push({
           x: player.x + (Math.random() - 0.5) * 14,
@@ -1129,7 +1223,6 @@
         }
       }
 
-      // Forgalom mozgatása sávon belüli távolságtartással
       for (let i = 0; i < traffic.length; i++) {
         const car = traffic[i];
         let desiredSpeed = car.baseSpeed;
@@ -1159,7 +1252,6 @@
         }
       }
 
-      // Csillagok mozgatása (Mágnes hatással!)
       const hasMagnet = isUpgradeActive('magnet');
       for (let i = starsOnRoad.length - 1; i >= 0; i--) {
         const s = starsOnRoad[i];
@@ -1213,11 +1305,9 @@
 
       const { roadWidth, roadLeft, laneWidth } = getRoadGeometry();
 
-      // Fű
       ctx.fillStyle = '#16a34a';
       ctx.fillRect(0, 0, width, height);
 
-      // Fák
       for (const tree of trees) {
         const tx = tree.side === 'left'
           ? roadLeft * 0.45
@@ -1235,11 +1325,9 @@
         }
       }
 
-      // Aszfalt
       ctx.fillStyle = '#334155';
       ctx.fillRect(roadLeft, 0, roadWidth, height);
 
-      // Rázókő
       const curbW = 10;
       for (let y = -80 + roadOffset; y < height + 80; y += 40) {
         const isRed = Math.floor((y - roadOffset) / 40) % 2 === 0;
@@ -1248,7 +1336,6 @@
         ctx.fillRect(roadLeft + roadWidth, y, curbW, 40);
       }
 
-      // Sávelválasztók
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
       ctx.lineWidth = 4;
       ctx.setLineDash([40, 40]);
@@ -1262,7 +1349,6 @@
       }
       ctx.setLineDash([]);
 
-      // Szivárvány csík kirajzolása az aszfalton
       const rainbowColors = ['#ef4444', '#f97316', '#facc15', '#22c55e', '#3b82f6', '#a855f7'];
       for (const r of rainbowTrail) {
         const stripeW = r.w / rainbowColors.length;
@@ -1274,7 +1360,6 @@
       }
       ctx.globalAlpha = 1;
 
-      // Csillagok
       for (const s of starsOnRoad) {
         ctx.save();
         ctx.translate(s.x, s.y);
@@ -1295,7 +1380,6 @@
         ctx.restore();
       }
 
-      // Kipufogó füst
       for (const p of particles) {
         ctx.fillStyle = `rgba(226, 232, 240, ${p.alpha})`;
         ctx.beginPath();
@@ -1303,12 +1387,10 @@
         ctx.fill();
       }
 
-      // Forgalom
       for (const car of traffic) {
         drawCar(ctx, car.x, car.y, car.width, car.height, car.color, false, 0);
       }
 
-      // Játékos autója
       ctx.save();
       ctx.translate(player.x, player.y);
       ctx.rotate(player.tilt);
