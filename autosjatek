@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#1e293b" />
+  <title>Kisautó Verseny</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #1e293b;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Főmenü - Színválasztó */
+    #menuScreen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 16px 36px;
+      z-index: 10;
+    }
+
+    .title {
+      color: #f8fafc;
+      font-size: 2rem;
+      font-weight: 800;
+      text-align: center;
+      margin: 0;
+      letter-spacing: 1px;
+      text-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+
+    /* Autó előnézet a menüben */
+    #previewContainer {
+      width: 140px;
+      height: 210px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255,255,255,0.06);
+      border-radius: 28px;
+      border: 3px solid rgba(255,255,255,0.12);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+    }
+
+    /* Színgombok rácsa */
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      width: 100%;
+      max-width: 340px;
+    }
+
+    .color-btn {
+      aspect-ratio: 1 / 1;
+      border-radius: 24px;
+      border: 5px solid rgba(255,255,255,0.25);
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.35);
+    }
+
+    .color-btn.selected {
+      transform: scale(1.1);
+      border-color: #ffffff;
+      box-shadow: 0 0 0 4px rgba(255,255,255,0.35), 0 10px 20px rgba(0,0,0,0.5);
+    }
+
+    /* Hatalmas START gomb */
+    #startBtn {
+      width: 100%;
+      max-width: 340px;
+      padding: 22px;
+      font-size: 2.1rem;
+      font-weight: 900;
+      color: #ffffff;
+      background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+      border: none;
+      border-radius: 28px;
+      box-shadow: 0 10px 0 #15803d, 0 16px 28px rgba(0,0,0,0.45);
+      cursor: pointer;
+      letter-spacing: 2px;
+    }
+
+    #startBtn:active {
+      transform: translateY(6px);
+      box-shadow: 0 4px 0 #15803d, 0 8px 16px rgba(0,0,0,0.45);
+    }
+
+    /* Játék közbeni kezelőszervek */
+    #hud {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      display: none;
+      z-index: 5;
+    }
+
+    #backBtn {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 3px solid rgba(255,255,255,0.3);
+      color: white;
+      font-size: 1.6rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    #hornBtn {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #facc15 0%, #eab308 100%);
+      border: 4px solid #ffffff;
+      font-size: 1.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    #hornBtn:active {
+      transform: scale(0.92);
+    }
+
+    /* Vizuális segédlet, ha még nem érinti a képernyőt */
+    #touchHint {
+      position: absolute;
+      bottom: 18%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.82);
+      color: #ffffff;
+      padding: 16px 26px;
+      border-radius: 999px;
+      font-size: 1.3rem;
+      font-weight: 700;
+      border: 3px solid rgba(255,255,255,0.25);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      animation: pulse 1.4s infinite ease-in-out;
+      white-space: nowrap;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: translateX(-50%) scale(1); }
+      50% { transform: translateX(-50%) scale(1.08); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- FŐMENÜ -->
+  <div id="menuScreen">
+    <h1 class="title">VÁLASSZ AUTÓT!</h1>
+
+    <div id="previewContainer">
+      <canvas id="previewCanvas" width="120" height="190"></canvas>
+    </div>
+
+    <div class="color-grid" id="colorGrid"></div>
+
+    <button id="startBtn">START</button>
+  </div>
+
+  <!-- JÁTÉK HUD -->
+  <div id="hud">
+    <button id="backBtn" aria-label="Vissza">⬅️</button>
+    <button id="hornBtn" aria-label="Duda">📯</button>
+    <div id="touchHint">👆 NYOMD A KÉPERNYŐT!</div>
+  </div>
+
+  <!-- JÁTÉKTÉR -->
+  <canvas id="gameCanvas"></canvas>
+
+  <script>
+    // --- KONFIGURÁCIÓ ÉS SZÍNEK ---
+    const CAR_COLORS = [
+      { name: 'Piros',   body: '#ef4444', dark: '#b91c1c', stripe: '#ffffff' },
+      { name: 'Kék',     body: '#3b82f6', dark: '#1d4ed8', stripe: '#fde047' },
+      { name: 'Sárga',   body: '#facc15', dark: '#ca8a04', stripe: '#1e293b' },
+      { name: 'Zöld',    body: '#22c55e', dark: '#15803d', stripe: '#ffffff' },
+      { name: 'Narancs', body: '#f97316', dark: '#c2410c', stripe: '#ffffff' },
+      { name: 'Lila',    body: '#a855f7', dark: '#7e22ce', stripe: '#fde047' }
+    ];
+
+    const TRAFFIC_COLORS = [
+      { body: '#e2e8f0', dark: '#94a3b8', stripe: null },
+      { body: '#38bdf8', dark: '#0284c7', stripe: null },
+      { body: '#fb7185', dark: '#e11d48', stripe: null },
+      { body: '#34d399', dark: '#059669', stripe: null },
+      { body: '#fbbf24', dark: '#d97706', stripe: null }
+    ];
+
+    let selectedColor = CAR_COLORS[0];
+    let gameRunning = false;
+    let isTouching = false;
+
+    // --- HANGGENERÁTOR (Web Audio API - offline működik) ---
+    let audioCtx = null;
+    let engineOsc = null;
+    let engineGain = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      if (!engineOsc) {
+        engineOsc = audioCtx.createOscillator();
+        engineGain = audioCtx.createGain();
+        engineOsc.type = 'sawtooth';
+        engineOsc.frequency.value = 45;
+
+        // Aluláteresztő szűrő, hogy kellemes, mély motorhang legyen
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 180;
+
+        engineGain.gain.value = 0.0;
+        engineOsc.connect(filter);
+        filter.connect(engineGain);
+        engineGain.connect(audioCtx.destination);
+        engineOsc.start();
+      }
+    }
+
+    function updateEngineSound(speedRatio) {
+      if (!audioCtx || !engineOsc || !engineGain) return;
+      const now = audioCtx.currentTime;
+      if (gameRunning && speedRatio > 0.02) {
+        engineOsc.frequency.setTargetAtTime(45 + speedRatio * 75, now, 0.08);
+        engineGain.gain.setTargetAtTime(0.06 + speedRatio * 0.08, now, 0.08);
+      } else {
+        engineGain.gain.setTargetAtTime(0.0, now, 0.1);
+      }
+    }
+
+    function playHorn() {
+      initAudio();
+      const now = audioCtx.currentTime;
+      [440, 554.37].forEach(freq => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.36);
+      });
+    }
+
+    // --- AUTÓ RAJZOLÓ FÜGGVÉNY (Felülnézeti részletes sportautó) ---
+    function drawCar(ctx, x, y, w, h, colorObj, isPlayer = false, speedRatio = 0) {
+      ctx.save();
+      ctx.translate(x, y);
+
+      // Árnyék
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+      roundRect(ctx, -w / 2 + 5, -h / 2 + 8, w, h, w * 0.28);
+      ctx.fill();
+
+      // Kerekek
+      ctx.fillStyle = '#0f172a';
+      const wheelW = w * 0.16;
+      const wheelH = h * 0.22;
+      ctx.fillRect(-w / 2 - wheelW * 0.4, -h * 0.32, wheelW, wheelH);
+      ctx.fillRect(w / 2 - wheelW * 0.6, -h * 0.32, wheelW, wheelH);
+      ctx.fillRect(-w / 2 - wheelW * 0.4, h * 0.12, wheelW, wheelH);
+      ctx.fillRect(w / 2 - wheelW * 0.6, h * 0.12, wheelW, wheelH);
+
+      // Karosszéria alap
+      ctx.fillStyle = colorObj.body;
+      roundRect(ctx, -w / 2, -h / 2, w, h, w * 0.28);
+      ctx.fill();
+
+      // Oldalsó árnyékolás / perem
+      ctx.strokeStyle = colorObj.dark;
+      ctx.lineWidth = 3;
+      roundRect(ctx, -w / 2, -h / 2, w, h, w * 0.28);
+      ctx.stroke();
+
+      // Versenycsík (ha van)
+      if (colorObj.stripe) {
+        ctx.fillStyle = colorObj.stripe;
+        ctx.fillRect(-w * 0.12, -h * 0.48, w * 0.09, h * 0.96);
+        ctx.fillRect(w * 0.03, -h * 0.48, w * 0.09, h * 0.96);
+      }
+
+      // Első szélvédő
+      ctx.fillStyle = '#1e293b';
+      roundRect(ctx, -w * 0.36, -h * 0.22, w * 0.72, h * 0.2, 8);
+      ctx.fill();
+
+      // Szélvédő csillanás
+      ctx.fillStyle = 'rgba(255,255,255,0.25)';
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.28, -h * 0.2);
+      ctx.lineTo(-w * 0.05, -h * 0.2);
+      ctx.lineTo(-w * 0.18, -h * 0.04);
+      ctx.closePath();
+      ctx.fill();
+
+      // Hátsó szélvédő
+      ctx.fillStyle = '#1e293b';
+      roundRect(ctx, -w * 0.32, h * 0.18, w * 0.64, h * 0.14, 6);
+      ctx.fill();
+
+      // Tető
+      ctx.fillStyle = colorObj.body;
+      roundRect(ctx, -w * 0.32, -h * 0.01, w * 0.64, h * 0.18, 6);
+      ctx.fill();
+
+      // Fényszórók elöl
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.ellipse(-w * 0.3, -h * 0.46, w * 0.1, h * 0.035, 0, 0, Math.PI * 2);
+      ctx.ellipse(w * 0.3, -h * 0.46, w * 0.1, h * 0.035, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Fényszóró fénycsóva ha megy a játékos autója
+      if (isPlayer && speedRatio > 0.1) {
+        const grad = ctx.createLinearGradient(0, -h * 0.48, 0, -h * 1.4);
+        grad.addColorStop(0, 'rgba(254, 240, 138, 0.38)');
+        grad.addColorStop(1, 'rgba(254, 240, 138, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(-w * 0.38, -h * 0.48);
+        ctx.lineTo(-w * 0.65, -h * 1.4);
+        ctx.lineTo(w * 0.65, -h * 1.4);
+        ctx.lineTo(w * 0.38, -h * 0.48);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Hátsó lámpák
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(-w * 0.36, h * 0.46, w * 0.22, h * 0.03);
+      ctx.fillRect(w * 0.14, h * 0.46, w * 0.22, h * 0.03);
+
+      ctx.restore();
+    }
+
+    function roundRect(ctx, x, y, width, height, radius) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      ctx.lineTo(x + width, y + height - radius);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    }
+
+    // --- MENÜ INICIALIZÁLÁSA ---
+    const colorGrid = document.getElementById('colorGrid');
+    const previewCanvas = document.getElementById('previewCanvas');
+    const previewCtx = previewCanvas.getContext('2d');
+
+    function renderPreview() {
+      previewCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+      drawCar(previewCtx, 60, 95, 76, 136, selectedColor, false, 0);
+    }
+
+    CAR_COLORS.forEach((col, index) => {
+      const btn = document.createElement('button');
+      btn.className = 'color-btn' + (index === 0 ? ' selected' : '');
+      btn.style.backgroundColor = col.body;
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selectedColor = col;
+        renderPreview();
+        playHorn();
+      });
+      colorGrid.appendChild(btn);
+    });
+
+    renderPreview();
+
+    // --- JÁTÉK MOTOR ---
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const menuScreen = document.getElementById('menuScreen');
+    const hud = document.getElementById('hud');
+    const touchHint = document.getElementById('touchHint');
+
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    const LANE_COUNT = 4;
+
+    function resize() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width;
+      canvas.height = height;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    // Játékállapot
+    const player = {
+      lane: 1,
+      x: 0,
+      y: 0,
+      targetX: 0,
+      speed: 0,
+      maxSpeed: 13,
+      width: 54,
+      height: 98,
+      tilt: 0
+    };
+
+    let roadOffset = 0;
+    let traffic = [];
+    let particles = [];
+    let trees = [];
+    let spawnTimer = 0;
+
+    function getRoadGeometry() {
+      const roadWidth = Math.min(width * 0.84, 460);
+      const roadLeft = (width - roadWidth) / 2;
+      const laneWidth = roadWidth / LANE_COUNT;
+      return { roadWidth, roadLeft, laneWidth };
+    }
+
+    function getLaneCenterX(laneIndex) {
+      const { roadLeft, laneWidth } = getRoadGeometry();
+      return roadLeft + laneWidth * (laneIndex + 0.5);
+    }
+
+    function resetGame() {
+      const { laneWidth } = getRoadGeometry();
+      player.width = Math.min(laneWidth * 0.68, 62);
+      player.height = player.width * 1.82;
+      player.lane = 1;
+      player.x = getLaneCenterX(player.lane);
+      player.targetX = player.x;
+      player.y = height * 0.74;
+      player.speed = 0;
+      player.tilt = 0;
+
+      traffic = [];
+      particles = [];
+      trees = [];
+      for (let i = 0; i < 14; i++) {
+        trees.push({
+          side: i % 2 === 0 ? 'left' : 'right',
+          y: Math.random() * height,
+          size: 22 + Math.random() * 16
+        });
+      }
+    }
+
+    // --- ÉRINTÉS KEZELÉSE (Bárhol nyomja, megy az autó) ---
+    function handleTouchStart(e) {
+      if (!gameRunning) return;
+      if (e.target.closest('button')) return;
+      e.preventDefault();
+      initAudio();
+      isTouching = true;
+      touchHint.style.display = 'none';
+    }
+
+    function handleTouchEnd(e) {
+      if (!gameRunning) return;
+      if (e.touches && e.touches.length > 0) return;
+      isTouching = false;
+    }
+
+    window.addEventListener('touchstart', handleTouchStart, { passive: false });
+    window.addEventListener('touchmove', (e) => { if (gameRunning) e.preventDefault(); }, { passive: false });
+    window.addEventListener('touchend', handleTouchEnd);
+    window.addEventListener('touchcancel', handleTouchEnd);
+
+    // Egér támogatás asztali teszthez
+    window.addEventListener('mousedown', handleTouchStart);
+    window.addEventListener('mouseup', handleTouchEnd);
+
+    // Gombok
+    document.getElementById('startBtn').addEventListener('click', () => {
+      initAudio();
+      playHorn();
+      resetGame();
+      menuScreen.style.display = 'none';
+      hud.style.display = 'block';
+      touchHint.style.display = 'flex';
+      gameRunning = true;
+      isTouching = false;
+    });
+
+    document.getElementById('backBtn').addEventListener('click', () => {
+      gameRunning = false;
+      isTouching = false;
+      updateEngineSound(0);
+      hud.style.display = 'none';
+      menuScreen.style.display = 'flex';
+    });
+
+    document.getElementById('hornBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      playHorn();
+    });
+
+    // --- AUTOMATIKUS AKADÁLYKERÜLŐ AI ---
+    function updateAutoPilot() {
+      const lookAheadDist = player.height * 3.6;
+
+      // Megnézzük, melyik sávok biztonságosak most
+      function isLaneClear(laneIdx) {
+        for (const car of traffic) {
+          if (car.lane === laneIdx) {
+            const dy = player.y - car.y;
+            // Ha előtte van túl közel, vagy közvetlenül mellette van
+            if (dy > -player.height * 1.1 && dy < lookAheadDist) {
+              return false;
+            }
+          }
+        }
+        return true;
+      }
+
+      // Ha a jelenlegi sávban akadály van előttünk, keressünk szabad szomszédos sávot
+      if (!isLaneClear(player.lane)) {
+        const candidates = [];
+        if (player.lane > 0) candidates.push(player.lane - 1);
+        if (player.lane < LANE_COUNT - 1) candidates.push(player.lane + 1);
+
+        // Véletlenszerű sorrend, hogy természetes legyen a sávváltás
+        candidates.sort(() => Math.random() - 0.5);
+
+        let foundSafe = false;
+        for (const cand of candidates) {
+          if (isLaneClear(cand)) {
+            player.lane = cand;
+            foundSafe = true;
+            break;
+          }
+        }
+
+        // Ha mindkét szomszédos sáv foglalt, nézzük meg a távolabbi sávokat
+        if (!foundSafe) {
+          for (let l = 0; l < LANE_COUNT; l++) {
+            if (l !== player.lane && isLaneClear(l)) {
+              player.lane = l;
+              break;
+            }
+          }
+        }
+      }
+    }
+
+    // --- FORGALOM GENERÁLÁSA ---
+    function spawnTrafficCar() {
+      const { laneWidth } = getRoadGeometry();
+      const carW = Math.min(laneWidth * 0.66, 60);
+      const carH = carW * 1.8;
+
+      // Mindig hagyunk legalább 1-2 szabad sávot, hogy az AI könnyen kikerülhesse
+      const occupiedTopLanes = new Set();
+      for (const c of traffic) {
+        if (c.y < carH * 2.5) {
+          occupiedTopLanes.add(c.lane);
+        }
+      }
+
+      if (occupiedTopLanes.size >= LANE_COUNT - 1) return;
+
+      const freeLanes = [];
+      for (let i = 0; i < LANE_COUNT; i++) {
+        if (!occupiedTopLanes.has(i)) freeLanes.push(i);
+      }
+
+      const lane = freeLanes[Math.floor(Math.random() * freeLanes.length)];
+      const color = TRAFFIC_COLORS[Math.floor(Math.random() * TRAFFIC_COLORS.length)];
+
+      traffic.push({
+        lane,
+        x: getLaneCenterX(lane),
+        y: -carH,
+        width: carW,
+        height: carH,
+        speed: 3.5 + Math.random() * 2.5,
+        color
+      });
+    }
+
+    // --- FŐ JÁTÉKCIKLUS ---
+    function update() {
+      if (!gameRunning) return;
+
+      // Gyorsítás / lassítás az érintés alapján
+      if (isTouching) {
+        player.speed += (player.maxSpeed - player.speed) * 0.06;
+      } else {
+        player.speed *= 0.92;
+        if (player.speed < 0.05) player.speed = 0;
+      }
+
+      const speedRatio = player.speed / player.maxSpeed;
+      updateEngineSound(speedRatio);
+
+      // Út görgetése
+      roadOffset = (roadOffset + player.speed) % 80;
+
+      // Fák mozgatása az út szélén
+      for (const tree of trees) {
+        tree.y += player.speed * 0.95;
+        if (tree.y > height + 40) {
+          tree.y = -40;
+        }
+      }
+
+      // Automatikus kikerülés csak ha mozog az autó
+      if (player.speed > 1.0) {
+        updateAutoPilot();
+      }
+
+      // Simított sávváltás és enyhe bedőlés kanyarodáskor
+      player.targetX = getLaneCenterX(player.lane);
+      const dx = player.targetX - player.x;
+      player.x += dx * 0.11;
+      player.tilt = Math.max(-0.22, Math.min(0.22, dx * 0.004));
+
+      // Kipufogó füst részecskék, ha megy az autó
+      if (player.speed > 2 && Math.random() < 0.45) {
+        particles.push({
+          x: player.x + (Math.random() - 0.5) * 14,
+          y: player.y + player.height * 0.48,
+          size: 5 + Math.random() * 5,
+          alpha: 0.55
+        });
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.y += player.speed * 0.4 + 1.5;
+        p.size += 0.35;
+        p.alpha -= 0.025;
+        if (p.alpha <= 0) particles.splice(i, 1);
+      }
+
+      // Forgalom frissítése
+      if (player.speed > 1.5) {
+        spawnTimer += player.speed;
+        if (spawnTimer > 210) {
+          spawnTrafficCar();
+          spawnTimer = 0;
+        }
+      }
+
+      for (let i = traffic.length - 1; i >= 0; i--) {
+        const car = traffic[i];
+        // A forgalom relatív sebessége a játékoshoz képest
+        car.y += (player.speed - car.speed);
+
+        // Ha a játékos megáll, a többi autó lassan elmegy előre
+        if (player.speed < 1.0) {
+          car.y -= 2.5;
+        }
+
+        if (car.y > height + 200 || car.y < -300) {
+          traffic.splice(i, 1);
+        }
+      }
+    }
+
+    function draw() {
+      if (!gameRunning) return;
+
+      const { roadWidth, roadLeft, laneWidth } = getRoadGeometry();
+
+      // Fű az út mellett
+      ctx.fillStyle = '#16a34a';
+      ctx.fillRect(0, 0, width, height);
+
+      // Fák az út szélén
+      for (const tree of trees) {
+        const tx = tree.side === 'left'
+          ? roadLeft * 0.45
+          : roadLeft + roadWidth + (width - (roadLeft + roadWidth)) * 0.55;
+        if (roadLeft > 20) {
+          ctx.fillStyle = '#14532d';
+          ctx.beginPath();
+          ctx.arc(tx, tree.y + 4, tree.size, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#22c55e';
+          ctx.beginPath();
+          ctx.arc(tx, tree.y, tree.size * 0.85, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Aszfalt
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(roadLeft, 0, roadWidth, height);
+
+      // Út széle (piros-fehér rázókő)
+      const curbW = 10;
+      for (let y = -80 + roadOffset; y < height + 80; y += 40) {
+        const isRed = Math.floor((y - roadOffset) / 40) % 2 === 0;
+        ctx.fillStyle = isRed ? '#ef4444' : '#f8fafc';
+        ctx.fillRect(roadLeft - curbW, y, curbW, 40);
+        ctx.fillRect(roadLeft + roadWidth, y, curbW, 40);
+      }
+
+      // Sávelválasztó szaggatott vonalak
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+      ctx.lineWidth = 4;
+      ctx.setLineDash([40, 40]);
+      ctx.lineDashOffset = -roadOffset;
+
+      for (let i = 1; i < LANE_COUNT; i++) {
+        const lx = roadLeft + laneWidth * i;
+        ctx.beginPath();
+        ctx.moveTo(lx, 0);
+        ctx.lineTo(lx, height);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+
+      // Kipufogó füst
+      for (const p of particles) {
+        ctx.fillStyle = `rgba(226, 232, 240, ${p.alpha})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Többi autó kirajzolása
+      for (const car of traffic) {
+        drawCar(ctx, car.x, car.y, car.width, car.height, car.color, false, 0);
+      }
+
+      // Játékos autója enyhe döntéssel sávváltáskor
+      ctx.save();
+      ctx.translate(player.x, player.y);
+      ctx.rotate(player.tilt);
+      drawCar(ctx, 0, 0, player.width, player.height, selectedColor, true, player.speed / player.maxSpeed);
+      ctx.restore();
+    }
+
+    function loop() {
+      update();
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    loop();
+  </script>
+</body>
+</html>
