@@ -22,7 +22,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #1e293b;
+      background: #0f172a;
       font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     }
 
@@ -41,22 +41,22 @@
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: 14px 16px 22px;
+      padding: 10px 14px 16px;
       z-index: 10;
     }
 
     .top-bar {
       width: 100%;
-      max-width: 380px;
+      max-width: 400px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
     }
 
     .title {
       color: #f8fafc;
-      font-size: 1.35rem;
+      font-size: 1.25rem;
       font-weight: 800;
       margin: 0;
     }
@@ -64,38 +64,31 @@
     .top-right-group {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .star-badge {
       background: rgba(250, 204, 21, 0.18);
       border: 2px solid #facc15;
       color: #fef08a;
-      padding: 6px 12px;
+      padding: 4px 11px;
       border-radius: 999px;
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       font-weight: 800;
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
     }
 
     #qrOpenBtn {
       background: rgba(56, 189, 248, 0.2);
       border: 2px solid #38bdf8;
       color: #e0f2fe;
-      padding: 6px 11px;
+      padding: 4px 10px;
       border-radius: 999px;
-      font-size: 1.05rem;
+      font-size: 0.98rem;
       font-weight: 800;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    #qrOpenBtn:active {
-      transform: scale(0.94);
     }
 
     /* QR-kód felugró ablak */
@@ -160,68 +153,101 @@
 
     /* Autó előnézet */
     #previewContainer {
-      width: 120px;
-      height: 165px;
+      width: 108px;
+      height: 138px;
       display: flex;
       align-items: center;
       justify-content: center;
       background: rgba(255,255,255,0.06);
-      border-radius: 24px;
-      border: 3px solid rgba(255,255,255,0.14);
-      box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+      border-radius: 22px;
+      border: 2px solid rgba(255,255,255,0.16);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
     }
 
-    /* Színválasztó sor */
-    .color-row {
-      display: flex;
-      gap: 10px;
-      justify-content: center;
+    /* 10 szín (2x5 rács, feketével és rózsaszínnel is) */
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
       width: 100%;
       max-width: 360px;
     }
 
     .color-btn {
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
-      border: 4px solid rgba(255,255,255,0.25);
+      height: 36px;
+      border-radius: 11px;
+      border: 3px solid rgba(255,255,255,0.28);
       cursor: pointer;
       transition: transform 0.12s ease;
     }
 
     .color-btn.selected {
-      transform: scale(1.15);
+      transform: scale(1.12);
       border-color: #ffffff;
-      box-shadow: 0 0 0 3px rgba(255,255,255,0.35);
+      box-shadow: 0 0 0 2px #facc15;
     }
 
-    /* Tuning / Extra felszerelések (6 darab, 2x3 rács) */
+    /* Kétsoros autó matrica / minta választó (2x3 rács kis autókkal) */
+    .decal-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      width: 100%;
+      max-width: 360px;
+    }
+
+    .decal-btn {
+      background: rgba(255, 255, 255, 0.07);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .decal-btn.selected {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: #38bdf8;
+      transform: scale(1.04);
+    }
+
+    .decal-btn span {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #e2e8f0;
+      margin-top: 1px;
+    }
+
+    /* Tuning / Extra felszerelések (6 darab, 2x3 rács, 5 perces) */
     .upgrade-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      gap: 6px;
       width: 100%;
       max-width: 360px;
     }
 
     .upgrade-btn {
       background: rgba(255, 255, 255, 0.08);
-      border: 3px solid rgba(255, 255, 255, 0.2);
-      border-radius: 18px;
-      padding: 8px 4px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 5px 4px;
       color: #f8fafc;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
+      gap: 1px;
       cursor: pointer;
-      transition: transform 0.12s ease, background 0.15s ease;
     }
 
     .upgrade-btn.active {
       background: rgba(34, 197, 94, 0.26);
       border-color: #22c55e;
-      box-shadow: 0 0 12px rgba(34, 197, 94, 0.4);
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.35);
     }
 
     .upgrade-btn.locked {
@@ -229,18 +255,18 @@
     }
 
     .upgrade-icon {
-      font-size: 1.55rem;
+      font-size: 1.25rem;
       line-height: 1.1;
     }
 
     .upgrade-label {
-      font-size: 0.72rem;
+      font-size: 0.65rem;
       font-weight: 700;
       color: #cbd5e1;
     }
 
     .upgrade-cost {
-      font-size: 0.88rem;
+      font-size: 0.78rem;
       font-weight: 800;
       color: #fde047;
     }
@@ -253,21 +279,21 @@
     #startBtn {
       width: 100%;
       max-width: 360px;
-      padding: 16px;
-      font-size: 1.9rem;
+      padding: 13px;
+      font-size: 1.7rem;
       font-weight: 900;
       color: #ffffff;
       background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
       border: none;
-      border-radius: 24px;
-      box-shadow: 0 7px 0 #15803d, 0 12px 20px rgba(0,0,0,0.45);
+      border-radius: 20px;
+      box-shadow: 0 6px 0 #15803d, 0 10px 18px rgba(0,0,0,0.45);
       cursor: pointer;
       letter-spacing: 2px;
     }
 
     #startBtn:active {
       transform: translateY(4px);
-      box-shadow: 0 3px 0 #15803d;
+      box-shadow: 0 2px 0 #15803d;
     }
 
     /* Játék HUD */
@@ -313,7 +339,6 @@
       gap: 5px;
     }
 
-    /* Jobb felső gombok: Sziréna kapcsoló + Duda */
     .right-controls {
       position: absolute;
       top: 14px;
@@ -334,11 +359,6 @@
       justify-content: center;
       box-shadow: 0 6px 16px rgba(0,0,0,0.45);
       cursor: pointer;
-      transition: transform 0.1s ease;
-    }
-
-    .hud-circle-btn:active {
-      transform: scale(0.92);
     }
 
     #sirenToggleBtn {
@@ -361,7 +381,6 @@
       background: linear-gradient(180deg, #facc15 0%, #eab308 100%);
     }
 
-    /* Aktív időlimitek jelzése a képernyőn */
     #activeTimersBar {
       position: absolute;
       top: 84px;
@@ -419,12 +438,16 @@
     </div>
 
     <div id="previewContainer">
-      <canvas id="previewCanvas" width="115" height="158"></canvas>
+      <canvas id="previewCanvas" width="104" height="132"></canvas>
     </div>
 
-    <div class="color-row" id="colorGrid"></div>
+    <!-- 10 szín (fekete és rózsaszín is) -->
+    <div class="color-grid" id="colorGrid"></div>
 
-    <!-- 6 darab 5 perces extra csillagokért -->
+    <!-- Kétsoros autó matrica / minta választó -->
+    <div class="decal-grid" id="decalGrid"></div>
+
+    <!-- 6 darab 5 perces extra -->
     <div class="upgrade-grid" id="upgradeGrid"></div>
 
     <button id="startBtn">START</button>
@@ -458,7 +481,7 @@
   <canvas id="gameCanvas"></canvas>
 
   <script>
-    // --- QR-KÓD KEZELÉSE ---
+    // --- QR-KÓD ---
     const qrModal = document.getElementById('qrModal');
     const qrImage = document.getElementById('qrImage');
     const qrUrlText = document.getElementById('qrUrlText');
@@ -478,9 +501,9 @@
       if (e.target === qrModal) qrModal.style.display = 'none';
     });
 
-    // --- KONSTANSOK ÉS MENTÉS (5 perces lejárattal) ---
-    const SAVE_KEY = 'kisauto_mentes_v3';
-    const DURATION_MS = 5 * 60 * 1000; // 5 perc milliszekundumban
+    // --- MENTÉS (5 perces lejárattal) ---
+    const SAVE_KEY = 'kisauto_mentes_v4';
+    const DURATION_MS = 5 * 60 * 1000;
 
     let saveData = {
       stars: 0,
@@ -526,14 +549,28 @@
       document.getElementById('hudStars').textContent = saveData.stars;
     }
 
-    // --- SZÍNEK ÉS EXTRÁK ---
+    // --- 10 SZÍN (Fekete, rózsaszín, tarkák alapjai) ---
     const CAR_COLORS = [
-      { name: 'Piros',   body: '#ef4444', dark: '#b91c1c', stripe: '#ffffff' },
-      { name: 'Kék',     body: '#3b82f6', dark: '#1d4ed8', stripe: '#fde047' },
-      { name: 'Sárga',   body: '#facc15', dark: '#ca8a04', stripe: '#1e293b' },
-      { name: 'Zöld',    body: '#22c55e', dark: '#15803d', stripe: '#ffffff' },
-      { name: 'Narancs', body: '#f97316', dark: '#c2410c', stripe: '#ffffff' },
-      { name: 'Lila',    body: '#a855f7', dark: '#7e22ce', stripe: '#fde047' }
+      { name: 'Piros',     body: '#ef4444', dark: '#991b1b', accent: '#ffffff' },
+      { name: 'Kék',       body: '#3b82f6', dark: '#1e40af', accent: '#fde047' },
+      { name: 'Fekete',    body: '#1e293b', dark: '#020617', accent: '#ef4444' },
+      { name: 'Rózsaszín', body: '#ec4899', dark: '#9d174d', accent: '#fef08a' },
+      { name: 'Sárga',     body: '#facc15', dark: '#a16207', accent: '#0f172a' },
+      { name: 'Zöld',      body: '#22c55e', dark: '#166534', accent: '#ffffff' },
+      { name: 'Narancs',   body: '#f97316', dark: '#9a3412', accent: '#fef08a' },
+      { name: 'Lila',      body: '#a855f7', dark: '#6b21a8', accent: '#38bdf8' },
+      { name: 'Türkiz',    body: '#06b6d4', dark: '#155e75', accent: '#f43f5e' },
+      { name: 'Fehér',     body: '#f8fafc', dark: '#94a3b8', accent: '#3b82f6' }
+    ];
+
+    // --- 6 AUTÓ DIZÁJN / MATRICA (Kétsoros választóhoz) ---
+    const CAR_DECALS = [
+      { id: 'stripes', name: 'Versenycsík' },
+      { id: 'flames',  name: 'Lángnyelves' },
+      { id: 'bolts',   name: 'Villámos' },
+      { id: 'stars',   name: 'Csillagos' },
+      { id: 'polka',   name: 'Tarka pöttyös' },
+      { id: 'tiger',   name: 'Tigriscsíkos' }
     ];
 
     const UPGRADES = [
@@ -546,20 +583,21 @@
     ];
 
     const TRAFFIC_COLORS = [
-      { body: '#e2e8f0', dark: '#94a3b8', stripe: null },
-      { body: '#38bdf8', dark: '#0284c7', stripe: null },
-      { body: '#fb7185', dark: '#e11d48', stripe: null },
-      { body: '#34d399', dark: '#059669', stripe: null },
-      { body: '#fbbf24', dark: '#d97706', stripe: null }
+      { body: '#e2e8f0', dark: '#94a3b8', accent: null },
+      { body: '#38bdf8', dark: '#0284c7', accent: null },
+      { body: '#fb7185', dark: '#e11d48', accent: null },
+      { body: '#34d399', dark: '#059669', accent: null },
+      { body: '#fbbf24', dark: '#d97706', accent: null }
     ];
 
     let selectedColor = CAR_COLORS[0];
+    let selectedDecal = 'flames';
     let gameRunning = false;
     let isTouching = false;
     let sirenSwitchOn = false;
     let frameTick = 0;
 
-    // --- HANGGENERÁTOR (Motor + Külön kapcsolható Sziréna + Duda) ---
+    // --- HANGGENERÁTOR ---
     let audioCtx = null;
     let engineOsc = null;
     let engineGain = null;
@@ -657,11 +695,132 @@
       });
     }
 
+    // --- MATRICÁK ÉS MINTÁK RAJZOLÁSA AZ AUTÓRA ---
+    function drawDecalPattern(ctx, w, h, colorObj, decalType) {
+      ctx.save();
+      // Maszk, hogy a minta pontosan az autó karosszériáján belül maradjon
+      roundRect(ctx, -w / 2, -h / 2, w, h, w * 0.28);
+      ctx.clip();
+
+      if (decalType === 'stripes') {
+        ctx.fillStyle = colorObj.accent || '#ffffff';
+        ctx.fillRect(-w * 0.14, -h * 0.5, w * 0.1, h);
+        ctx.fillRect(w * 0.04, -h * 0.5, w * 0.1, h);
+      } else if (decalType === 'flames') {
+        // Tüzes lángnyelvek elölről hátrafelé
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath();
+        ctx.moveTo(-w * 0.45, -h * 0.48);
+        ctx.lineTo(-w * 0.32, -h * 0.1);
+        ctx.lineTo(-w * 0.18, -h * 0.32);
+        ctx.lineTo(0, -h * 0.02);
+        ctx.lineTo(w * 0.18, -h * 0.32);
+        ctx.lineTo(w * 0.32, -h * 0.1);
+        ctx.lineTo(w * 0.45, -h * 0.48);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.moveTo(-w * 0.36, -h * 0.48);
+        ctx.lineTo(-w * 0.24, -h * 0.2);
+        ctx.lineTo(-w * 0.12, -h * 0.38);
+        ctx.lineTo(0, -h * 0.15);
+        ctx.lineTo(w * 0.12, -h * 0.38);
+        ctx.lineTo(w * 0.24, -h * 0.2);
+        ctx.lineTo(w * 0.36, -h * 0.48);
+        ctx.closePath();
+        ctx.fill();
+
+        // Oldalsó lángok
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.moveTo(-w * 0.5, -h * 0.15);
+        ctx.lineTo(-w * 0.34, h * 0.12);
+        ctx.lineTo(-w * 0.5, h * 0.35);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(w * 0.5, -h * 0.15);
+        ctx.lineTo(w * 0.34, h * 0.12);
+        ctx.lineTo(w * 0.5, h * 0.35);
+        ctx.closePath();
+        ctx.fill();
+      } else if (decalType === 'bolts') {
+        // Sárga-cián villám matricák
+        ctx.fillStyle = '#fde047';
+        [-w * 0.24, w * 0.24].forEach(bx => {
+          ctx.beginPath();
+          ctx.moveTo(bx + w * 0.06, -h * 0.42);
+          ctx.lineTo(bx - w * 0.08, -h * 0.24);
+          ctx.lineTo(bx + w * 0.02, -h * 0.24);
+          ctx.lineTo(bx - w * 0.06, -h * 0.06);
+          ctx.lineTo(bx + w * 0.09, -h * 0.27);
+          ctx.lineTo(bx - w * 0.01, -h * 0.27);
+          ctx.closePath();
+          ctx.fill();
+        });
+      } else if (decalType === 'stars') {
+        // Csillag matricák
+        const starSpots = [
+          { x: 0, y: -h * 0.33, r: w * 0.14, c: '#fde047' },
+          { x: -w * 0.26, y: -h * 0.24, r: w * 0.09, c: '#38bdf8' },
+          { x: w * 0.26, y: -h * 0.24, r: w * 0.09, c: '#38bdf8' },
+          { x: -w * 0.25, y: h * 0.36, r: w * 0.09, c: '#fde047' },
+          { x: w * 0.25, y: h * 0.36, r: w * 0.09, c: '#fde047' }
+        ];
+        starSpots.forEach(st => {
+          drawStarShape(ctx, st.x, st.y, 5, st.r, st.r * 0.45);
+          ctx.fillStyle = st.c;
+          ctx.fill();
+        });
+      } else if (decalType === 'polka') {
+        // Tarka színes pöttyök
+        const dots = [
+          { x: -w * 0.24, y: -h * 0.34, c: '#facc15' },
+          { x: w * 0.22,  y: -h * 0.32, c: '#38bdf8' },
+          { x: 0,         y: -h * 0.28, c: '#f43f5e' },
+          { x: -w * 0.35, y: h * 0.05,  c: '#4ade80' },
+          { x: w * 0.35,  y: h * 0.05,  c: '#facc15' },
+          { x: -w * 0.2,  y: h * 0.38,  c: '#38bdf8' },
+          { x: w * 0.2,   y: h * 0.38,  c: '#f43f5e' }
+        ];
+        dots.forEach(d => {
+          ctx.fillStyle = d.c;
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, w * 0.1, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      } else if (decalType === 'tiger') {
+        // Tarka tigriscsíkos minta
+        ctx.fillStyle = colorObj.body === '#1e293b' ? '#f97316' : '#0f172a';
+        for (let ty = -h * 0.44; ty < h * 0.46; ty += h * 0.13) {
+          ctx.beginPath();
+          ctx.moveTo(-w * 0.5, ty);
+          ctx.lineTo(-w * 0.15, ty + h * 0.04);
+          ctx.lineTo(-w * 0.5, ty + h * 0.07);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.moveTo(w * 0.5, ty + h * 0.03);
+          ctx.lineTo(w * 0.15, ty + h * 0.07);
+          ctx.lineTo(w * 0.5, ty + h * 0.1);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+
+      ctx.restore();
+    }
+
     // --- AUTÓ RAJZOLÓ ---
-    function drawCar(ctx, x, y, w, h, colorObj, isPlayer = false, speedRatio = 0) {
+    function drawCar(ctx, x, y, w, h, colorObj, isPlayer = false, speedRatio = 0, customDecal = null) {
       ctx.save();
       ctx.translate(x, y);
 
+      const activeDecal = customDecal || (isPlayer ? selectedDecal : null);
       const hasMonster = isPlayer && isUpgradeActive('monster');
       const hasTurbo = isPlayer && isUpgradeActive('turbo');
       const hasSpoiler = isPlayer && isUpgradeActive('spoiler');
@@ -698,11 +857,13 @@
         });
       }
 
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
-      roundRect(ctx, -w / 2 + 5, -h / 2 + 8, w, h, w * 0.28);
+      // Árnyék
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
+      roundRect(ctx, -w / 2 + 4, -h / 2 + 6, w, h, w * 0.28);
       ctx.fill();
 
-      ctx.fillStyle = '#0f172a';
+      // Kerekek
+      ctx.fillStyle = '#090d16';
       const wheelW = hasMonster ? w * 0.26 : w * 0.16;
       const wheelH = hasMonster ? h * 0.28 : h * 0.22;
       const wheelOffset = hasMonster ? wheelW * 0.65 : wheelW * 0.4;
@@ -712,33 +873,41 @@
       ctx.fillRect(-w / 2 - wheelOffset, h * 0.1, wheelW, wheelH);
       ctx.fillRect(w / 2 - wheelW + wheelOffset, h * 0.1, wheelW, wheelH);
 
+      // Karosszéria
       ctx.fillStyle = colorObj.body;
       roundRect(ctx, -w / 2, -h / 2, w, h, w * 0.28);
       ctx.fill();
 
-      ctx.strokeStyle = colorObj.dark;
-      ctx.lineWidth = 3;
+      // Matrica / Minta kirajzolása a karosszériára
+      if (activeDecal) {
+        drawDecalPattern(ctx, w, h, colorObj, activeDecal);
+      }
+
+      // Karosszéria körvonal (hogy a fekete és fehér autó is élesen elváljon az úttól)
+      ctx.strokeStyle = colorObj.body === '#1e293b' ? '#64748b' : colorObj.dark;
+      ctx.lineWidth = 2.5;
       roundRect(ctx, -w / 2, -h / 2, w, h, w * 0.28);
       ctx.stroke();
 
-      if (colorObj.stripe) {
-        ctx.fillStyle = colorObj.stripe;
-        ctx.fillRect(-w * 0.12, -h * 0.48, w * 0.09, h * 0.96);
-        ctx.fillRect(w * 0.03, -h * 0.48, w * 0.09, h * 0.96);
-      }
-
-      ctx.fillStyle = '#1e293b';
-      roundRect(ctx, -w * 0.36, -h * 0.22, w * 0.72, h * 0.2, 8);
+      // Első szélvédő
+      ctx.fillStyle = '#0f172a';
+      roundRect(ctx, -w * 0.36, -h * 0.22, w * 0.72, h * 0.2, 7);
       ctx.fill();
 
-      ctx.fillStyle = '#1e293b';
-      roundRect(ctx, -w * 0.32, h * 0.18, w * 0.64, h * 0.14, 6);
+      // Hátsó szélvédő
+      ctx.fillStyle = '#0f172a';
+      roundRect(ctx, -w * 0.32, h * 0.18, w * 0.64, h * 0.14, 5);
       ctx.fill();
 
+      // Tető
       ctx.fillStyle = colorObj.body;
-      roundRect(ctx, -w * 0.32, -h * 0.01, w * 0.64, h * 0.18, 6);
+      roundRect(ctx, -w * 0.32, -h * 0.01, w * 0.64, h * 0.18, 5);
       ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
 
+      // Spoiler
       if (hasSpoiler) {
         ctx.fillStyle = '#0f172a';
         roundRect(ctx, -w * 0.56, h * 0.36, w * 1.12, h * 0.1, 4);
@@ -748,6 +917,7 @@
         ctx.stroke();
       }
 
+      // Villogó
       if (hasSirenLight) {
         const blink = Math.floor(frameTick / 10) % 2 === 0;
         ctx.fillStyle = '#1e293b';
@@ -764,6 +934,7 @@
         ctx.fill();
       }
 
+      // Fényszórók
       ctx.fillStyle = '#fef08a';
       ctx.beginPath();
       ctx.ellipse(-w * 0.3, -h * 0.46, w * 0.1, h * 0.035, 0, 0, Math.PI * 2);
@@ -784,6 +955,7 @@
         ctx.fill();
       }
 
+      // Hátsó lámpák
       ctx.fillStyle = '#dc2626';
       ctx.fillRect(-w * 0.36, h * 0.46, w * 0.22, h * 0.03);
       ctx.fillRect(w * 0.14, h * 0.46, w * 0.22, h * 0.03);
@@ -807,13 +979,44 @@
 
     // --- MENÜ ÉPÍTÉSE ---
     const colorGrid = document.getElementById('colorGrid');
+    const decalGrid = document.getElementById('decalGrid');
     const upgradeGrid = document.getElementById('upgradeGrid');
     const previewCanvas = document.getElementById('previewCanvas');
     const previewCtx = previewCanvas.getContext('2d');
 
     function renderPreview() {
       previewCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
-      drawCar(previewCtx, 57, 79, 64, 114, selectedColor, true, 0.85);
+      drawCar(previewCtx, 52, 66, 54, 96, selectedColor, true, 0.85, selectedDecal);
+    }
+
+    // Kétsoros autó matrica választó frissítése (hogy a választott színben mutassa mind a 6 autót)
+    function renderDecalButtons() {
+      decalGrid.innerHTML = '';
+      CAR_DECALS.forEach(dec => {
+        const btn = document.createElement('button');
+        btn.className = 'decal-btn' + (selectedDecal === dec.id ? ' selected' : '');
+
+        const miniCanvas = document.createElement('canvas');
+        miniCanvas.width = 48;
+        miniCanvas.height = 54;
+        const mCtx = miniCanvas.getContext('2d');
+        drawCar(mCtx, 24, 27, 24, 42, selectedColor, false, 0, dec.id);
+
+        const label = document.createElement('span');
+        label.textContent = dec.name;
+
+        btn.appendChild(miniCanvas);
+        btn.appendChild(label);
+
+        btn.addEventListener('click', () => {
+          selectedDecal = dec.id;
+          renderDecalButtons();
+          renderPreview();
+          playHorn();
+        });
+
+        decalGrid.appendChild(btn);
+      });
     }
 
     function renderUpgrades() {
@@ -858,6 +1061,7 @@
         document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('selected'));
         btn.classList.add('selected');
         selectedColor = col;
+        renderDecalButtons();
         renderPreview();
         playHorn();
       });
@@ -865,6 +1069,7 @@
     });
 
     persistSave();
+    renderDecalButtons();
     renderUpgrades();
 
     setInterval(() => {
@@ -979,7 +1184,6 @@
       updateActiveTimersHUD();
     }
 
-    // --- ÉRINTÉS ---
     function handleTouchStart(e) {
       if (!gameRunning) return;
       if (e.target.closest('button')) return;
@@ -1037,7 +1241,6 @@
       playHorn();
     });
 
-    // --- ÜTKÖZÉSMENTES AUTOMATA PILÓTA ---
     function isLaneSafe(laneIdx, forwardMargin, backwardMargin) {
       for (const car of traffic) {
         if (car.lane === laneIdx) {
@@ -1093,7 +1296,6 @@
       }
     }
 
-    // --- FORGALOM GENERÁLÁSA ---
     function spawnTrafficCar() {
       const { laneWidth } = getRoadGeometry();
       const carW = Math.min(laneWidth * 0.64, 56);
@@ -1144,7 +1346,6 @@
       });
     }
 
-    // --- FŐ CIKLUS ---
     function update() {
       if (!gameRunning) return;
       frameTick++;
@@ -1388,13 +1589,13 @@
       }
 
       for (const car of traffic) {
-        drawCar(ctx, car.x, car.y, car.width, car.height, car.color, false, 0);
+        drawCar(ctx, car.x, car.y, car.width, car.height, car.color, false, 0, null);
       }
 
       ctx.save();
       ctx.translate(player.x, player.y);
       ctx.rotate(player.tilt);
-      drawCar(ctx, 0, 0, player.width, player.height, selectedColor, true, player.speed / player.maxSpeed);
+      drawCar(ctx, 0, 0, player.width, player.height, selectedColor, true, player.speed / player.maxSpeed, selectedDecal);
       ctx.restore();
     }
 
